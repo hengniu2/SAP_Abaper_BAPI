@@ -13,7 +13,7 @@ TYPES:
   ty_log_tab TYPE STANDARD TABLE OF ty_log WITH EMPTY KEY.
 
 DATA: gt_log    TYPE ty_log_tab,
-      gt_header TYPE string_table,
+      gt_header TYPE zcl_excel_upload_helper=>ty_header_tab,
       gt_rows   TYPE zcl_excel_upload_helper=>ty_upload_tab.
 
 FORM append_log
@@ -68,17 +68,12 @@ FORM upload_file.
     STOP.
   ENDIF.
 
-  TRY.
-      zcl_excel_upload_helper=>upload_csv(
-        EXPORTING
-          iv_filepath = lv_path
-        IMPORTING
-          et_header   = gt_header
-          et_rows     = gt_rows ).
-    CATCH cx_static_check.
-      MESSAGE 'File upload failed' TYPE 'S' DISPLAY LIKE 'E'.
-      STOP.
-  ENDTRY.
+  zcl_excel_upload_helper=>upload_csv(
+    EXPORTING
+      iv_filepath = lv_path
+    IMPORTING
+      et_header   = gt_header
+      et_rows     = gt_rows ).
 
   IF gt_rows IS INITIAL.
     MESSAGE 'No data rows found in upload file' TYPE 'S' DISPLAY LIKE 'W'.
